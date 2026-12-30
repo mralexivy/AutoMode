@@ -8,7 +8,7 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-22d3ee"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-34d399"></a>
   <a href="https://github.com/mralexivy/AutoMode/issues?q=is%3Aopen+label%3A%22good+first+issue%22"><img alt="Good first issues" src="https://img.shields.io/badge/good%20first-issues-8b5cf6"></a>
-  <img alt="Version 0.12.0" src="https://img.shields.io/badge/version-0.12.0-fbbf24">
+  <img alt="Version 0.13.0" src="https://img.shields.io/badge/version-0.13.0-fbbf24">
   <img alt="Claude Code 2.1.287 or later" src="https://img.shields.io/badge/Claude%20Code-2.1.287%2B-38bdf8">
 </p>
 
@@ -30,6 +30,8 @@
 
 Quick questions stay cheap. Hard jobs get the strongest model. Risky changes always get a review.
 Install it and it starts. You never touch the model or the Effort control again.
+
+**And it learns you.** It starts from tested rules, then tunes itself to your own work. On your own tasks it tries a cheaper start in a small share of cases, keeps it only where your results show it holds up, and backs out where it does not. When you step away it reviews what happened and decides what to test next. It also keeps long chats from going cold on the prompt cache. It never touches safety floors or the model you picked, and nothing leaves your machine. [How it learns](#it-learns-on-its-own-and-how-to-turn-that-off)
 
 <sub>A community project. It is not Claude Code's built-in auto permission mode, and Anthropic does not make it. [See the difference](https://mralexivy.github.io/AutoMode/docs/guides/auto-mode-vs-automode/).</sub>
 
@@ -64,7 +66,8 @@ Install it and it starts. You never touch the model or the Effort control again.
 | **Effort** | You set it, and you forget to change it | Two short Haiku judges set it for each prompt, in about a second |
 | **Risky changes** | The same checks as a typo fix | Security, migrations and payments always get an independent review, on Opus when the diff shows critical risk |
 | **Big jobs** | One long chat that does everything | A plan, build, verify and review workflow with six small agents |
-| **Prompt cache** | A cold cache is a surprise bill | A countdown on the bar shows when the cache goes cold |
+| **Prompt cache** | A cold cache is a surprise bill | A countdown on the bar shows when the cache goes cold. It measures your cache lifetime, asks before a cold send of a big chat, and can keep a long chat warm (it asks first) |
+| **Over time** | The same behavior on day 100 as on day 1 | It learns from your own sessions, per project. A cheaper start is adopted only where your results show it holds up, and reverted where it does not. On by default, and you can make it manual or turn it off |
 | **Your setup** | | A login you already have. No key. No server. |
 
 ## Install
@@ -260,7 +263,7 @@ Defaults live in [`config.json`](config.json). To override them, put a `config.j
 | Key | Default | Meaning |
 |---|---|---|
 | `activation` | `always` | `always`: AutoMode starts with every session. `picker`: only when the model ID is `pickerModel` |
-| `pickerModel` | `claude-sonnet-5-5[1m]` | The model ID for `activation: picker`. Claude Code 2.1.311 strips the suffix, so use `always` |
+| `pickerModel` | `claude-sonnet-5-6[1m]` | The model ID for `activation: picker`. Claude Code 2.1.311 strips the suffix, so use `always` |
 | `policy` | `auto` | The routing policy |
 | `defaultPath` | `direct` | `workflow` sends every standard task through the workflow |
 | `autoWorkflow` | `false` | `true` lets the router enter the workflow by itself. `am:run` works either way. Decision records show what entry would have done |

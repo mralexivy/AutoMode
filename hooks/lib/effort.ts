@@ -5,7 +5,7 @@
 // Differences from effortless, on purpose:
 //   - Haiku 5.5 takes effort: Anthropic's effort docs (2026-10) list all five levels for Haiku,
 //     Sonnet and Opus 5.5, and the A5/S3 transcripts show `output_config.effort: "low"` sent to Haiku.
-//   - Effort is sent even when the app's request names none (`e.effort === undefined`), for 5.5 models.
+//   - Effort is sent even when the app's request names none (`e.effort === undefined`), for 5.5 and 5.6 models.
 //   - The provider rule decides whether an effort change keeps the cache (mode.ts), not the model name.
 import type { Effort, Family, Owner } from './types.ts'
 import { EFFORTS } from './types.ts'
@@ -38,7 +38,7 @@ export function helperEffort(turnEffort: Effort | undefined, appEffort: Effort |
 }
 
 // Models whose requests take an effort level. Older models without effort are left alone.
-export const takesEffort = (model: string) => /(haiku|sonnet|opus)-5-5/.test(model)
+export const takesEffort = (model: string) => /(haiku|sonnet|opus)-5-[56]/.test(model)
 
 export interface EffortInput {
   model: string               // the model this request goes to

@@ -13,8 +13,8 @@ export interface PriceRow { provider: string; source: string; checkedAt: string;
 
 export const ANTHROPIC: PriceRow = {
   provider: 'anthropic',
-  source: 'platform.claude.com pricing (Opus 5.5, Sonnet 5.5, Haiku 5.5 list prices)',
-  checkedAt: '2026-10-17',
+  source: 'platform.claude.com pricing (Opus 5.6, Sonnet 5.6, Haiku 5.5 list prices; 5.5 prices are the same)',
+  checkedAt: '2026-12-29',
   rates: {
     opus: { input: 4, output: 20, cacheReadX: 0.05 },
     sonnet: { input: 2, output: 10, cacheReadX: 0.05 },

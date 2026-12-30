@@ -1,4 +1,4 @@
-// Generated from hooks/ at commit 2e2148e2e62f7cc6df95f06c6f76359fae2e0a3b by tools/release.mts. The readable source is hooks/ on the main branch.
+// Generated from hooks/ at commit 1282b71ef2d45268827c4917963d2c5a42d6eae7 by tools/release.mts. The readable source is hooks/ on the main branch.
 // hooks/lib/io.ts
 function sid($) {
   return $.session.id();
@@ -64,8 +64,8 @@ import { COMPACT_SYSTEM as COMPACT_SYSTEM2, transcriptOf as transcriptOf2 } from
 // hooks/lib/prices.ts
 var ANTHROPIC = {
   provider: "anthropic",
-  source: "platform.claude.com pricing (Opus 5.5, Sonnet 5.5, Haiku 5.5 list prices)",
-  checkedAt: "2026-10-17",
+  source: "platform.claude.com pricing (Opus 5.6, Sonnet 5.6, Haiku 5.5 list prices; 5.5 prices are the same)",
+  checkedAt: "2026-12-29",
   rates: {
     opus: { input: 4, output: 20, cacheReadX: 0.05 },
     sonnet: { input: 2, output: 10, cacheReadX: 0.05 },
@@ -899,7 +899,7 @@ var freshView = () => ({ assess: null, offer: null, paused: null, checkpoint: nu
 var fresh = () => ({
   loaded: false,
   cfg: GUARDIAN_DEFAULTS,
-  picker: "claude-sonnet-5-5[1m]",
+  picker: "claude-sonnet-5-6[1m]",
   sessionId: "unknown",
   cwd: "",
   turn: null,
@@ -1691,16 +1691,19 @@ function tierOf(family, effort) {
 var FLOOR_CAPABILITY = { T0: 0, T1: mid(CAPABILITY.sonnet.medium), T2: mid(CAPABILITY.sonnet.high), T3: mid(CAPABILITY.opus.high), T4: mid(CAPABILITY.opus.max) };
 
 // hooks/lib/continuity.ts
-var MODEL = /(opus|sonnet|haiku)-5-5/i;
+var MODEL = /(opus|sonnet|haiku)-5-([56])/i;
 var STRENGTH = { haiku: 0, sonnet: 1, opus: 2 };
 var READS_WEAKER = ["anthropic", "vertex"];
 function continuity(from, to, provider) {
   if (from === to) return "kept";
-  const f = MODEL.exec(from)?.[1].toLowerCase();
-  const t = MODEL.exec(to)?.[1].toLowerCase();
-  if (!f || !t) return "lost";
-  if (f === t) return "kept";
-  return STRENGTH[t] > STRENGTH[f] && READS_WEAKER.includes(provider) ? "kept" : "lost";
+  const [, fromName, fromVersion] = MODEL.exec(from) ?? [];
+  const [, toName, toVersion] = MODEL.exec(to) ?? [];
+  if (!fromName || !toName) return "lost";
+  const f = fromName.toLowerCase();
+  const t = toName.toLowerCase();
+  if (f === t && fromVersion === toVersion) return "kept";
+  const reads = fromVersion === toVersion ? STRENGTH[t] > STRENGTH[f] : fromVersion === "5" && toVersion === "6";
+  return reads && READS_WEAKER.includes(provider) ? "kept" : "lost";
 }
 function addedSince(prefix, held, dropped = 0) {
   return Math.max(0, prefix + dropped - held);
@@ -1862,7 +1865,7 @@ var tierAtLeast = (t, floor) => tierRank(t) >= tierRank(floor.tier) ? t : floor.
 
 // hooks/lib/authority.ts
 var DEFAULT_LADDER = {
-  models: { haiku: "claude-haiku-5-5", sonnet: "claude-sonnet-5-5", opus: "claude-opus-5-5" },
+  models: { haiku: "claude-haiku-5-5", sonnet: "claude-sonnet-5-6", opus: "claude-opus-5-6" },
   tiers: {
     T0: { family: "haiku", effort: "low" },
     T1: { family: "sonnet", effort: "medium" },
@@ -2387,7 +2390,7 @@ var V4_DEFAULTS = {
   router: "classic",
   mode: "shadow",
   activation: "always",
-  pickerModel: "claude-sonnet-5-5[1m]",
+  pickerModel: "claude-sonnet-5-6[1m]",
   workflowName: "automode:run",
   // Automatic workflow entry stays off until a benchmark shows value. am:run always works.
   autoWorkflow: false,
@@ -2735,7 +2738,7 @@ async function loadV4($) {
   S.providerGuard = S.mode === "auto" && S.provider !== "anthropic" && !S.cfg.allowUnverifiedProviders;
   if (S.providerGuard) S.mode = "shadow";
   S.penv = penv;
-  S.effortShared = effortSharesCache(penv, "claude-sonnet-5-5");
+  S.effortShared = effortSharesCache(penv, "claude-sonnet-5-6");
   const onPlan = !await safe($.env.get("ANTHROPIC_API_KEY"));
   const ttlEnv = { CLAUDE_CODE_PROMPT_CACHE_TTL: await safe($.env.get("CLAUDE_CODE_PROMPT_CACHE_TTL")), FORCE_PROMPT_CACHING_5M: await safe($.env.get("FORCE_PROMPT_CACHING_5M")), ENABLE_PROMPT_CACHING_1H: await safe($.env.get("ENABLE_PROMPT_CACHING_1H")) };
   S.ttl = ttlMs(ttlEnv, S.provider, onPlan);
@@ -4488,7 +4491,7 @@ async function v4AgentSpawn($, e, next) {
   }
   const sr = subagentRoute({ type: e.subagentType, explicitModel: e.model, parentFamily: familyOf2(e.parentModel ?? S.current?.model ?? ""), demand: S.lastDemand, risk: S.envelope?.risk.effective, prompt: String(e.prompt ?? "") });
   if (sr && !WORKERS[e.subagentType]) {
-    const hp2 = S.policy === "auto" ? await helperPick($, e, sr.model === "haiku" ? "claude-haiku-5-5" : "claude-sonnet-5-5") : null;
+    const hp2 = S.policy === "auto" ? await helperPick($, e, sr.model === "haiku" ? "claude-haiku-5-5" : "claude-sonnet-5-6") : null;
     const effort = subagentEffort(sr.effort, hp2?.effort);
     const res2 = await next({ ...e, model: sr.model });
     if (res2?.agentId) S.agents.set(res2.agentId, { type: e.subagentType, effort, routed: true, judged: !!hp2 });
@@ -6320,7 +6323,7 @@ var yes = (b2) => b2 ? "yes" : "no";
 var home = (s, h2) => h2 && s.startsWith(h2) ? `~${s.slice(h2.length)}` : s;
 function setupText(v, f) {
   const r = v.router;
-  const picker = String(f.config.pickerModel ?? "claude-sonnet-5-5[1m]");
+  const picker = String(f.config.pickerModel ?? "claude-sonnet-5-6[1m]");
   const lines = ["AutoMode setup", "", `✓ The mod is loaded (version ${f.version}).`];
   if (!r.enabled) lines.push('✗ The router is off in config.json (router is not "v4"). AutoMode does not route.');
   else if (r.killed) lines.push("✗ AUTOMODE_ROUTER=off is set. Unset it to route.");
@@ -6355,7 +6358,7 @@ function settingsText(v, f) {
     row("route models", yes(r.routeModels), "config.json: routeModels"),
     row("subagents, every session", yes(r.subagentsEverySession), "config.json: subagentsEverySession"),
     row("activation", r.activation, "config.json: activation (always or picker)"),
-    row("picker model", c.pickerModel ?? "claude-sonnet-5-5[1m]", "config.json: pickerModel (picker mode only)"),
+    row("picker model", c.pickerModel ?? "claude-sonnet-5-6[1m]", "config.json: pickerModel (picker mode only)"),
     row("review policy", c.reviewPolicy ?? "risk", "config.json: reviewPolicy"),
     row("default path", c.defaultPath ?? "direct", "config.json: defaultPath"),
     row("max concurrency", c.maxConcurrency ?? 1, "config.json: maxConcurrency"),
@@ -6560,7 +6563,7 @@ UI: the last drawing fell back to Claude Code's own (${lastUiError})` : ""}` };
 // hooks/register.ts
 var DEFAULTS = {
   router: "judge",
-  pickerModel: "claude-sonnet-5-5[1m]",
+  pickerModel: "claude-sonnet-5-6[1m]",
   workflowName: "automode:run",
   standardMode: "discover",
   reviewPolicy: "risk",
@@ -6672,7 +6675,7 @@ ${commit}`;
     }
   }
 }
-var cacheSafe = (model) => /(sonnet|opus)-5-5/.test(model);
+var cacheSafe = (model) => /(sonnet|opus)-5-[56]/.test(model);
 var cfg = DEFAULTS;
 var sourceVersion = "unknown";
 var current = null;

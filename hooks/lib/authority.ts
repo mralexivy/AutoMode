@@ -13,7 +13,7 @@ import { tierOf } from './optimizer.ts'
 export interface Ladder { models: Record<Family, string>; tiers: Record<Tier, { family: Family; effort: Effort }> }
 
 export const DEFAULT_LADDER: Ladder = {
-  models: { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5' },
+  models: { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-6', opus: 'claude-opus-5-6' },
   tiers: {
     T0: { family: 'haiku', effort: 'low' },
     T1: { family: 'sonnet', effort: 'medium' },

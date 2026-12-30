@@ -18,8 +18,8 @@ const PROJECTS = path.join(CONFIG_DIR, 'projects')
 // USD per million tokens, API list prices. Source: platform.claude.com models overview, read 2026-10-17.
 // Cache write multipliers (5m = 1.25x input, 1h = 2x input) are the standard API rates: check them on the pricing page.
 const PRICES = [
-  { match: /opus-5-5|opus-5\.5/,     input: 4,    output: 20,  cacheReadX: 0.05 },
-  { match: /sonnet-5-5|sonnet-5\.5/, input: 2,    output: 10,  cacheReadX: 0.05 },
+  { match: /opus-5-[56]|opus-5\.[56]/,     input: 4,    output: 20,  cacheReadX: 0.05 },
+  { match: /sonnet-5-[56]|sonnet-5\.[56]/, input: 2,    output: 10,  cacheReadX: 0.05 },
   { match: /haiku-5-5|haiku-5\.5/,   input: 0.10, output: 0.50, cacheReadX: 0.10, note: 'Haiku 5.5 is listed as "from" this price' },
 ]
 const priceFor = (m) => PRICES.find((p) => p.match.test(m))

@@ -25,19 +25,20 @@ export function providerOf(env: ProviderEnv): 'anthropic' | 'vertex' | 'bedrock'
 }
 
 // effortSharesCache: per the Claude Code prompt-caching docs, an effort change keeps the cache on the
-// 5.5 models only with an API key or a Claude subscription, never on Vertex, Bedrock, a gateway, or
+// 5.5 and 5.6 models only with an API key or a Claude subscription, never on Vertex, Bedrock, a gateway, or
 // with experimental betas disabled. Foundry hosted on Anthropic may keep it; treated as not, to be safe.
 export function effortSharesCache(env: ProviderEnv, model: string): boolean {
   if (providerOf(env) !== 'anthropic') return false
   if (truthy(env.CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS)) return false
-  return /(opus|sonnet|haiku)-5-5|fable-5-1/.test(model)
+  return /(opus|sonnet|haiku)-5-[56]|fable-5-1/.test(model)
 }
 
 // thinkingRisk: a thinking configuration under which the API can answer 400 to a per-message effort change. From the
-// Anthropic effort docs: Sonnet 5.5 with `between_tools` (and at xhigh or max), Haiku 5.5 with thinking disabled (and at
-// xhigh or max), Opus 5.5 with thinking disabled at any level. The mod cannot read the request's thinking block, so this
-// reads what Claude Code is configured with: MAX_THINKING_TOKENS=0, a disabled or between_tools thinking setting. It is a
-// guard, not a proof: where it says yes, effort is left as the app set it. `AUTOMODE_THINKING_GUARD=off|on` overrides.
+// Anthropic effort docs: disabled thinking is refused by Opus and Sonnet 5.6, and limits effort changes on Opus 5.5 and
+// Haiku 5.5; `between_tools` is refused by Sonnet 5.6 and limits effort changes on Sonnet 5.5. The mod cannot read the
+// request's thinking block, so this reads what Claude Code is configured with: MAX_THINKING_TOKENS=0, a disabled or
+// between_tools thinking setting. It is a guard, not a proof: where it says yes, effort is left as the app set it.
+// `AUTOMODE_THINKING_GUARD=off|on` overrides.
 export function thinkingRisk(env: { MAX_THINKING_TOKENS?: string; AUTOMODE_THINKING_GUARD?: string }, settings: unknown): boolean {
   const g = (env.AUTOMODE_THINKING_GUARD ?? '').trim().toLowerCase()
   if (g === 'off') return false

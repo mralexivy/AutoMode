@@ -4,7 +4,7 @@
 // Usage: node am-verify-log.mjs [--since <ISO time>] [--json] [log files...]
 //   default logs: every state/hook-debug.log under ~/.claude/plugins/data/*/ and ~/.claude/state/efficientcode/.
 //
-// Tests (owner conditions for the claude-sonnet-5-5[1m] workaround):
+// Tests (owner conditions for the claude-sonnet-5-6[1m] workaround):
 //   T1  the suffixed ID survives SessionStart, model switching, and resume
 //   T2  ordinary Sonnet never activates
 //   T4  the suffix is not normalized away before the hook gets it
@@ -15,8 +15,8 @@ import os from 'node:os'
 import path from 'node:path'
 
 const CONFIG_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude')
-const PICKER = process.env.HM_PICKER_MODEL || 'claude-sonnet-5-5[1m]'
-const PLAIN = new Set(['sonnet', 'claude-sonnet-5-5'])
+const PICKER = process.env.HM_PICKER_MODEL || 'claude-sonnet-5-6[1m]'
+const PLAIN = new Set(['sonnet', 'claude-sonnet-5-6'])
 
 const argv = process.argv.slice(2)
 const asJson = argv.includes('--json')
@@ -60,7 +60,7 @@ for (const [sid, evs] of bySession) {
     const m = requested(e)
 
     // T4: a switch or start that names the AutoMode row must carry the exact suffixed string.
-    if (typeof m === 'string' && m.startsWith('claude-sonnet-5-5') && m !== 'claude-sonnet-5-5') {
+    if (typeof m === 'string' && m.startsWith('claude-sonnet-5-6') && m !== 'claude-sonnet-5-6') {
       if (m === PICKER) pass('T4', sid, `${e.ev} received "${m}" verbatim`)
       else fail('T4', sid, `${e.ev} received "${m}", expected "${PICKER}"`)
     }

@@ -84,7 +84,7 @@ const modelCalls = mine.filter((r) => r.kind === 'model-call')
 const events = count(mine.filter((r) => ['reuse', 'plan-mode', 'worker'].includes(r.kind)), (r) => r.kind)
 // Policy auto and the legacy policy run side by side: under auto the legacy route is recorded as
 // `compare`. The gap is reported, and a large one is an alert for a person to review. Nothing here changes a threshold.
-const short = (model) => String(model).replace(/^claude-/, '').replace(/-5-5.*$/, '')
+const short = (model) => String(model).replace(/^claude-/, '').replace(/-5-[56].*$/, '')
 const routeOf = (d) => `${short(d.effective.model)}/${d.effective.effort}`
 const promptDecisions = decisions.filter((d) => d.point === 'prompt' || d.point === undefined)
 const compared = promptDecisions.filter((d) => d.compare)

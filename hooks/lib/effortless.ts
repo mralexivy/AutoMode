@@ -7,6 +7,7 @@
 // Rules for this file:
 //   - Every declaration below is copied from upstream without a change to its code. Only the type names are
 //     local (upstream imports `Effort` and `ModelKey` from its own types/index.d.ts, which define them the same way).
+//     One exception: MODELS and cacheSafe name the 5.6 models (the fidelity test lists the exact differences).
 //   - tests/effortless-fidelity.test.mts extracts each declaration from the vendored register.tsx and fails when
 //     the code here differs from it (whitespace and comments aside).
 //   - Changes AutoMode needs live in effortless-adapt.ts, never here, so this file stays comparable to upstream.
@@ -17,15 +18,15 @@ export type ModelKey = 'haiku' | 'sonnet' | 'opus' | 'fable'
 
 export const MODELS: { key: ModelKey; label: string; long: string; id: string }[] = [
   { key: 'haiku', label: 'Haiku', long: 'Haiku 5.5', id: 'claude-haiku-5-5' },
-  { key: 'sonnet', label: 'Sonnet', long: 'Sonnet 5.5', id: 'claude-sonnet-5-5' },
-  { key: 'opus', label: 'Opus', long: 'Opus 5.5', id: 'claude-opus-5-5' },
+  { key: 'sonnet', label: 'Sonnet', long: 'Sonnet 5.6', id: 'claude-sonnet-5-6' },
+  { key: 'opus', label: 'Opus', long: 'Opus 5.6', id: 'claude-opus-5-6' },
   { key: 'fable', label: 'Fable', long: 'Fable 5.1', id: 'claude-fable-5-1' },
 ]
 export const EFFORTS: Effort[] = ['low', 'medium', 'high', 'xhigh', 'max']
 
 // Changing effort between two requests keeps the prompt cache on these models only. On Fable 5.1 and older Opus
 // the next request rewrote 56-100% of the cache (measured), which costs more than any effort can save.
-export const cacheSafe = (modelId: string) => /(opus|sonnet)-5-5/.test(modelId)
+export const cacheSafe = (modelId: string) => /(opus|sonnet)-5-[56]/.test(modelId)
 
 export const JUDGE_SYSTEM = `You choose which Claude model and reasoning effort an agentic assistant (it reads files, runs tools and edits things, not only code) should use for the user's next message. Pick the cheapest pair that will still do the job well.
 

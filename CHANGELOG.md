@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-30
+
+### Changed
+
+- AutoMode now routes to Sonnet 5.6 and Opus 5.6; Haiku stays 5.5. The 5.5 models still work. The default `pickerModel` is `claude-sonnet-5-6[1m]`. The 5.6 models need Claude Code 2.1.354 or later.
+
 ## [0.12.0] - 2026-11-20
 
 ### Added
