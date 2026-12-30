@@ -21,7 +21,7 @@ const RULES: { kind: OperationKind; reason: string; re: RegExp }[] = [
   { kind: 'destructive-sql', reason: 'database dropped', re: /^(dropdb\b|mysqladmin\b.*\bdrop\b)/ },
   { kind: 'migration-reset', reason: 'migration reset or rollback', re: /^prisma\s+(migrate\s+reset|db\s+push\b.*--accept-data-loss)|^(rails|rake)\s+db:(drop|reset|rollback|schema:load)\b|^alembic\s+downgrade\b|^flyway\s+clean\b|^(python[\d.]*\s+)?(\S+\/)?manage\.py\s+flush\b|^knex\s+migrate:rollback\b/ },
   { kind: 'infrastructure', reason: 'infrastructure change', re: /^(terraform|tofu|terragrunt)\b.*\s(apply|destroy|import|taint)\b|^pulumi\s+(up|destroy)\b|^cdk\s+(deploy|destroy)\b/ },
-  { kind: 'cluster', reason: 'cluster change', re: /^kubectl\b.*\s(delete|drain|apply|replace|patch|rollout\s+undo|scale)\b|^helm\b.*\s(uninstall|delete|upgrade|rollback)\b/ },
+  { kind: 'cluster', reason: 'cluster change', re: /^kubectl\b.*\s(delete|drain|apply|replace|patch|rollout\s+(undo|restart)|scale)\b|^helm\b.*\s(uninstall|delete|upgrade|rollback)\b/ },
   { kind: 'cloud-delete', reason: 'cloud resource deleted', re: /^aws\b.*\s(s3\s+(rm|rb)\b|[\w-]*delete-[\w-]+|terminate-instances\b)|^(gcloud|az)\b.*\s(delete|purge)\b|^gsutil\b.*\s(rm|rb)\b/ },
   { kind: 'data-store', reason: 'data store wiped', re: /^redis-cli\b.*\bflush(all|db)\b|^docker\s+volume\s+(rm|prune)\b|^docker\s+system\s+prune\b/i },
   { kind: 'filesystem', reason: 'disk destroyed', re: /^mkfs(\.\w+)?\s|^dd\b.*\bof=\/dev\// },

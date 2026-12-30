@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+
+- A design or analysis prompt that only names production in a constraint ("Constraint: keep X in the production workspace") or a prohibition ("Do not deploy to production") no longer counts as a production target, so it no longer forces a critical rating and a mandatory review. A request that also acts on production keeps its rating. `kubectl rollout restart` now counts as a cluster change. Reported in #182.
+
 ## [0.13.0] - 2026-12-30
 
 ### Changed

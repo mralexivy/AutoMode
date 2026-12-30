@@ -118,3 +118,47 @@ test('review observed: a prompt prediction asks for no reviewer; the change and 
   assert.equal(reviewNeeded(judged, obs, 'none', false, false).length, 1)
   assert.deepEqual(reviewNeeded(judged, null, 'fail', true, false), ['large change', 'verification fail'])
 })
+
+// Issue 182: a clause that forbids an action or constrains where something stays names production without acting on it.
+test('consequence: a constraint or a prohibition that names production is not a production target', () => {
+  for (const text of [
+    'Investigate the current export layout and propose a design. Do not change any files. Constraint: keep customer-specific metadata in the production workspace.',
+    'Propose a design for the new export. Do not deploy to production.',
+  ]) {
+    const a = assess({ text })
+    assert.equal(a.hard.includes('production target'), false, text)
+    assert.notEqual(a.level, 'critical', text)
+  }
+})
+
+test('consequence: a mixed request keeps its operation, and a clause it cannot read stays strict', () => {
+  for (const text of [
+    'Propose a design for the export layout, then apply the migration to the production database.',
+    'Update the export. Do not change the schema, but apply the fix to the production database.',
+    'Requirement: apply the migration to the production database.',
+    'Constraint: keep the old column, then drop it in production.',
+    'Keep the metadata in the production workspace.',
+    "Don't change the code, just deploy to prod.",
+    "Don't change the code - deploy to prod.",
+    "Don't change the code (deploy to prod).",
+    "Don't touch staging, so deploy to the production environment.",
+    "Never deploy on Friday, deploy to the production cluster today.",
+    'Constraint: keep it small, deploy to the production environment.',
+    'Constraint: keep the logs: apply the migration to prod.',
+    "Don't run the linter, delete the production database.",
+    'Run `terraform apply -auto-approve` against the production environment.',
+    'Run `psql -c "DROP TABLE users"` on the prod database.',
+    'Deploy the release with `git push --force origin main`.',
+  ]) {
+    const a = assess({ text })
+    assert.equal(a.level, 'critical', text)
+    assert.ok(a.hard.length, text)
+  }
+})
+
+test('consequence: a cluster restart in backticks is a cluster change', () => {
+  const a = assess({ text: 'Run `kubectl rollout restart deployment/api -n prod` and confirm the pods come back.' })
+  assert.equal(a.level, 'critical')
+  assert.ok(a.hard.includes('operation: cluster change'))
+  assert.equal(assess({ text: 'What does `kubectl rollout restart` do?' }).level === 'critical', false)
+})

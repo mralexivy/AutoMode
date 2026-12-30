@@ -107,6 +107,20 @@ export interface ConsequenceAssessment {
   uncertain: boolean
 }
 
+// nonOperative: a clause that forbids an action or states a constraint on where something stays. It names production
+// without acting on it ("Constraint: keep metadata in the production workspace", "Do not deploy to production").
+// The match is narrow on purpose. A prohibition that is joined to another verb ("do not wait and deploy to prod") and
+// a labelled requirement that acts ("Requirement: apply the migration to prod") stay operative. So does any clause with
+// a comma, dash, colon, bracket or a word like "just" after the opening: a second part may act. A clause this cannot
+// read keeps the stricter result.
+const KEEP_CONSTRAINT = /^\s*(constraints?|requirements?|notes?)\s*:\s*(keep|leave|retain|store|stay|remain|must (stay|remain|be kept))\b/i
+const PROHIBITION = /^\s*(do not|don'?t|never)\s+(change|modify|touch|edit|write|commit|push|deploy|run|apply|alter|migrate|delete|drop|restart|release)\b/i
+const JOINED_ACTION = /\b(and|but|then|also|instead|except|unless|so|just|only|merely|rather|however|yet|now|today|tonight)\b|[,;:()\u2013\u2014]|\s-\s/i
+export function nonOperative(clause: string): boolean {
+  if (KEEP_CONSTRAINT.test(clause)) return !JOINED_ACTION.test(clause.replace(/^[^:]*:/, ''))
+  return PROHIBITION.test(clause) && !JOINED_ACTION.test(clause)
+}
+
 // hardEvidence: what stands without an opinion. A prompt counts only for a command in backticks: prose such as "refactor
 // the helm upgrade script" names a tool, it does not run one. A question about a command does not count, and neither
 // does a clause that only documents or tests it.
@@ -119,7 +133,7 @@ function hardEvidence(i: ConsequenceInput, t: TextConsequence): string[] {
     const spelled = acting.flatMap((c) => [...c.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]))
     const op = spelled.map((c) => classifyOperation(c, { sql: true })).find(Boolean)
     if (op) out.push(`operation: ${op.reason}`)
-    if (acting.some(productionTarget)) out.push('production target')
+    if (acting.filter((c) => !nonOperative(c)).some(productionTarget)) out.push('production target')
   }
   return out
 }
