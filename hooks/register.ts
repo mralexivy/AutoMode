@@ -1,4 +1,4 @@
-// Generated from hooks/ at commit 1282b71ef2d45268827c4917963d2c5a42d6eae7 by tools/release.mts. The readable source is hooks/ on the main branch.
+// Generated from hooks/ at commit 4f4a41b6e6e38e2661fd417c7f65699204ad55a7 by tools/release.mts. The readable source is hooks/ on the main branch.
 // hooks/lib/io.ts
 function sid($) {
   return $.session.id();
