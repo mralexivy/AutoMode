@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-31
+
 ### Fixed
 
 - A prompt that starts with "Do not" is read as an order, not a question. "Do not wait, deploy to prod" now gets the production rating that "Don't wait, deploy to prod" already got. A prompt of only prohibitions ("Do not touch the auth module") and a question that starts with "Do you", "Does" or "Did" keep their reading. Found while fixing #182.
