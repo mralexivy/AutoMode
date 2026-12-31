@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { classifyOperation, productionTarget } from '../hooks/lib/operations.ts'
-import { assess, textConsequence } from '../hooks/lib/consequence.ts'
+import { assess, intentOf, textConsequence } from '../hooks/lib/consequence.ts'
 import { prospectiveRisk, reviewerFamily, reviewNeeded } from '../hooks/lib/risk.ts'
 
 const OPERATIONS: [string, string][] = [
@@ -161,4 +161,19 @@ test('consequence: a cluster restart in backticks is a cluster change', () => {
   assert.equal(a.level, 'critical')
   assert.ok(a.hard.includes('operation: cluster change'))
   assert.equal(assess({ text: 'What does `kubectl rollout restart` do?' }).level === 'critical', false)
+})
+
+// Issue 189: "Do not ..." opens an order, so it gets the rating "Don't ..." already got.
+test('consequence: a prompt that starts with "Do not" is an order, and a "Do ..." question is still a question', () => {
+  for (const text of ['Do not wait, deploy to prod now.', 'Do not wait for review and deploy to the production environment.', 'Do not change the schema, but apply the fix to the production database.']) {
+    assert.notEqual(intentOf(text), 'inquiry', text)
+    assert.equal(assess({ text }).level, 'critical', text)
+  }
+  assert.equal(intentOf('Do not wait, deploy to prod now.'), intentOf("Don't wait, deploy to prod now."))
+  // A prompt of only prohibitions keeps its old reading, so it does not start to raise a rating.
+  for (const text of ['Do not touch the auth module.', 'Do not delete the users table.']) {
+    assert.equal(intentOf(text), 'inquiry', text)
+    assert.equal(assess({ text }).level, 'none', text)
+  }
+  for (const text of ['Do you know how `terraform apply` works?', 'Does the prod database use Postgres 16?', 'Did the deploy to production finish?']) assert.equal(intentOf(text), 'inquiry', text)
 })

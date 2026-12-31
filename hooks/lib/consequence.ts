@@ -50,10 +50,16 @@ function surfaceOnly(text: string): boolean {
   return touching.length ? touching.every((c) => SURFACE.test(c)) : SURFACE.test(text)
 }
 
+// doNotOrder: "Do not wait, deploy to prod" is an order, not a question. A prompt of only prohibitions ("Do not touch the
+// auth module") keeps its old reading, so it does not start to raise a rating.
+function doNotOrder(t: string): boolean {
+  return /^do not\b/i.test(t) && !clausesOf(t).every(nonOperative)
+}
+
 export function intentOf(text: string): Intent {
   const t = text.trim()
   if (COMMUNICATE.test(t) && /\b(write|draft|prepare|create|open|construct|rewrite)\b/i.test(t) && !/\b(fix|implement|refactor)\b/i.test(t)) return 'communicate'
-  if (QUESTION_START.test(t) && !/\b(and (then )?(fix|implement|change|add|make|update)|then (fix|implement|change))\b/i.test(t)) return 'inquiry'
+  if (QUESTION_START.test(t) && !doNotOrder(t) && !/\b(and (then )?(fix|implement|change|add|make|update)|then (fix|implement|change))\b/i.test(t)) return 'inquiry'
   // Ends on a question: the last sentence decides ("..., does that make sense?" asks; "fix X?" asks for a change).
   const last = (t.replace(/\?\s*$/, '').split(/[.;:!]\s/).pop() ?? '').trim()
   if (/\?\s*$/.test(t) && (QUESTION_START.test(last) || !CHANGE_VERB.test(last))) return 'inquiry'
